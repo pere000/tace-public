@@ -28,7 +28,7 @@
       return t.replace(/&/g,'&amp;').replace(/</g,'&lt;')
         .replace(/^### (.*)$/gm,'<h3>$1</h3>')
         .replace(/^## (.*)$/gm,'<h2>$1</h2>')
-        .replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')
+        .replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/^&gt; (.*)$/gm,'<blockquote>$1</blockquote>')
         .replace(/^\* (.*)$/gm,'<li>$1</li>')
         .replace(/^- (.*)$/gm,'<li>$1</li>')
         .replace(/\n/g,'<br>');
