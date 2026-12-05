@@ -44,9 +44,6 @@
         body:JSON.stringify({query:q.value})});
       const d=await r.json();
       out.innerHTML=r.ok?fmt(d.text):`<p style="color:red">${d.error}</p>`;
-      b.disabled=false;
-    };
-  </script>
 </body>
       b.disabled=false;
     };
