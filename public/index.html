@@ -4,12 +4,12 @@ aside{width:270px;background:#1c1917;color:#fff;padding:16px}
 .src{background:#292524;padding:8px;border-radius:6px;margin-top:8px}
 .src a{color:#fcd34d;font-size:12px}
 main{flex:1;padding:20px;display:flex;flex-direction:column}
-#out{flex:1;border:1px solid #ccc;padding:16px;overflow-y:auto}</style></head>
+#out{flex:1;border:1px solid #ccc;padding:16px;overflow-y:auto;line-height:1.6}</style></head>
 <body><aside><h3 style="color:#fbbf24;margin:0">TACE Advisor</h3><div id="links" style="font-size:12px"></div></aside>
 <main><div id="out">Ask a TACE question below.</div>
 <form id="f" style="display:flex;gap:8px;margin-top:10px"><input id="q" style="flex:1;padding:8px" required><button id="b" style="padding:8px 16px">Inquire</button></form></main>
 <script>
-function fmt(t){return t.replace(/\n/g,"<br>");}&/g,"&amp;").replace(/</g,"&lt;").replace(/^### (.*)$/gm,"<h3>$1</h3>").replace(/^## (.*)$/gm,"<h2>$1</h2>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\*(.+?)\*/g,"<em>$1</em>").replace(/^&gt; (.*)$/gm,"<blockquote>$1</blockquote>").replace(/^\s*[-*] (.*)$/gm,"<li>$1</li>").replace(/\n/g,"<br>");}
+function fmt(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/^### (.*)$/gm,"<h3>$1</h3>").replace(/^## (.*)$/gm,"<h2>$1</h2>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\*(.+?)\*/g,"<em>$1</em>").replace(/^- (.*)$/gm,"<li>$1</li>").replace(/^\* (.*)$/gm,"<li>$1</li>").split(String.fromCharCode(10)).join("<br>");}
 fetch("/api/sources").then(r=>r.json()).then(s=>{links.innerHTML=s.map(x=>`<div class="src"><b>${x.title}</b><br><a href="${x.url}" target="_blank">Download .md</a></div>`).join("");});
 f.onsubmit=async e=>{e.preventDefault();b.disabled=true;out.innerHTML="Thinking...";const r=await fetch("/api/inquire",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query:q.value})});const d=await r.json();out.innerHTML=r.ok?fmt(d.text):`<p style="color:red">${d.error}</p>`;b.disabled=false;};
 </script></body></html>
