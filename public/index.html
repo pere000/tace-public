@@ -1,25 +1,38 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8"><title>TACE Advisor</title>
+  <meta charset="UTF-8"><title>TACE Advisor — NVIDIA Nemotron 3 Ultra</title>
   <style>
-    body{margin:0;font-family:sans-serif;display:flex;min-height:100vh;background:#f5f5f4}
-    aside{width:280px;background:#1c1917;color:#fff;padding:18px;font-size:12px}
-    .src{background:#292524;padding:8px;border-radius:6px;margin-top:8px}
-    .src a{color:#fcd34d}
-    main{flex:1;max-width:800px;margin:auto;padding:20px;display:flex;flex-direction:column;height:90vh}
-    #out{flex:1;background:#fff;border:1px solid #ccc;padding:16px;overflow-y:auto;margin-bottom:12px;white-space:pre-wrap;line-height:1.5}
+    body{margin:0;font-family:system-ui,sans-serif;display:flex;min-height:100vh;background:#f5f5f4;color:#1c1917}
+    aside{width:290px;background:#1c1917;color:#fff;padding:20px;font-size:12px;box-sizing:border-box}
+    .src{background:#292524;padding:10px;border-radius:6px;margin-top:8px}
+    .src a{color:#fcd34d;display:inline-block;margin-top:4px}
+    main{flex:1;max-width:820px;margin:auto;padding:24px;display:flex;flex-direction:column;height:92vh;box-sizing:border-box}
+    #out{flex:1;background:#fff;border:1px solid #d6d3d1;border-radius:8px;padding:20px;overflow-y:auto;margin-bottom:14px;line-height:1.65}
+    #out h1,#out h2,#out h3{margin:16px 0 8px;color:#92400e}
+    #out ul{padding-left:20px;margin:8px 0}
+    #out li{margin-bottom:4px}
+    #out blockquote{border-left:3px solid #d97706;margin:10px 0;padding-left:12px;color:#57534e}
+    #out p{margin:8px 0}
   </style>
 </head>
 <body>
-  <aside><h2 style="color:#fbbf24;margin:0">TACE Advisor</h2><p>NVIDIA Nemotron 3 Ultra</p><div id="links"></div></aside>
+  <aside><h2 style="color:#fbbf24;margin:0 0 6px">TACE Advisor</h2><p style="color:#a8a29e;margin:0 0 12px">NVIDIA Nemotron 3 Ultra · Download .md Sources:</p><div id="links"></div></aside>
   <main>
-    <div id="out">Ask a TACE question below.</div>
-    <form id="f" style="display:flex;gap:8px"><input id="q" style="flex:1;padding:8px" required><button id="b" style="padding:8px 16px">Inquire</button></form>
+    <div id="out"><p>Ask a TACE question below.</p></div>
+    <form id="f" style="display:flex;gap:8px"><input id="q" style="flex:1;padding:10px;border:1px solid #a8a29e;border-radius:6px" placeholder="Ask about TACE..." required><button id="b" style="padding:10px 18px;background:#d97706;color:#fff;border:none;border-radius:6px;font-weight:600;cursor:pointer">Inquire</button></form>
   </main>
   <script>
+    function mdToHtml(md) {
+      let s = md.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      s = s.replace(/^### (.*)$/gm, '<h3>$1</h3>').replace(/^## (.*)$/gm, '<h2>$1</h2>').replace(/^# (.*)$/gm, '<h1>$1</h1>');
+      s = s.replace(/^&gt; (.*)$/gm, '<blockquote>$1</blockquote>');
+      s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>').replace(/`([^`]+)`/g, '<code>$1</code>');
+      s = s.replace(/^\s*[-*] (.*)$/gm, '<li>$1</li>').replace(/(<li>.*<\/li>\n?)+/g, m => '<ul>' + m + '</ul>');
+      return s.split(/\n{2,}/).map(p => /^<(h\d|ul|blockquote)/.test(p.trim()) ? p : '<p>' + p.replace(/\n/g,'<br>') + '</p>').join('');
+    }
     fetch('/api/sources').then(r=>r.json()).then(s=>{links.innerHTML=s.map(x=>`<div class="src"><b>${x.title}</b> (${x.status})<br><a href="${x.url}" target="_blank" download>Download .md</a></div>`).join('')});
-    f.onsubmit=async e=>{e.preventDefault();b.disabled=true;out.textContent='Thinking...';const r=await fetch('/api/inquire',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q.value})});const d=await r.json();out.textContent=r.ok?d.text:d.error;b.disabled=false};
+    f.onsubmit=async e=>{e.preventDefault();b.disabled=true;out.innerHTML='<p><em>Thinking with NVIDIA Nemotron 3 Ultra...</em></p>';const r=await fetch('/api/inquire',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q.value})});const d=await r.json();out.innerHTML=r.ok?mdToHtml(d.text):`<p style="color:#dc2626">${d.error}</p>`;b.disabled=false};
   </script>
 </body>
 </html>
