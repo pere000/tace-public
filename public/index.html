@@ -28,9 +28,10 @@
       return t.replace(/&/g,'&amp;').replace(/</g,'&lt;')
         .replace(/^### (.*)$/gm,'<h3>$1</h3>')
         .replace(/^## (.*)$/gm,'<h2>$1</h2>')
-        .replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/^&gt; (.*)$/gm,'<blockquote>$1</blockquote>')
-        .replace(/^\* (.*)$/gm,'<li>$1</li>')
-        .replace(/^- (.*)$/gm,'<li>$1</li>')
+        .replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')
+        .replace(/\*(.+?)\*/g,'<em>$1</em>')
+        .replace(/^&gt; (.*)$/gm,'<blockquote>$1</blockquote>')
+        .replace(/^\s*[-*] (.*)$/gm,'<li>$1</li>')
         .replace(/\n/g,'<br>');
     }
     fetch('/api/sources').then(r=>r.json()).then(s=>{
@@ -44,7 +45,23 @@
         body:JSON.stringify({query:q.value})});
       const d=await r.json();
       out.innerHTML=r.ok?fmt(d.text):`<p style="color:red">${d.error}</p>`;
-      b.disabled=false; };
+      b.disabled=false;
+    };
+  </script>
+</body>
+    }
+    fetch('/api/sources').then(r=>r.json()).then(s=>{
+      links.innerHTML=s.map(x=>`<div class="src"><b>${x.title}</b>`+
+      `<br><a href="${x.url}" target="_blank">Download .md</a></div>`).join('');
+    });
+    f.onsubmit=async e=>{
+      e.preventDefault();b.disabled=true;out.innerHTML='Thinking...';
+      const r=await fetch('/api/inquire',{method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({query:q.value})});
+      const d=await r.json();
+      out.innerHTML=r.ok?fmt(d.text):`<p style="color:red">${d.error}</p>`;
+      b.disabled=false;
     };
   </script>
 </body>
