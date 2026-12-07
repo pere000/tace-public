@@ -16,11 +16,17 @@ const FILES = [
   ['Tetrahedral Architecture', 'Canonical', H + '/architecture/TACE_TETRAHEDRAL_ARCHITECTURE_UPDATED_1788571938433.md'],
   ['Architectural Axioms', 'Living Document', H + '/architecture/TACE_ARCHITECTURAL_AXIOMS_UPDATED_1788571938433.md'],
   ['Constitution AI Summary', 'Reference', H + '/constitution/TACE_AI_CONSTITUTION_REFERENCE_SUMMARY.md'],
-  ['Architecture AI Summary', 'Reference', H + '/architecture/TACE_AI_ARCHITECTURE_REFERENCE_SUMMARY.md']
+  ['Architecture AI Summary', 'Reference', H + '/architecture/TACE_AI_ARCHITECTURE_REFERENCE_SUMMARY.md'],
+  ['TACE Glossary', 'Reference', H + '/taceDoc/TACE_AI_CONCEPTS.txt']
 ];
 let cache = null;
+let cacheAt = 0;
+const CACHE_TTL_MS = 10 * 60 * 1000;
 async function getCorpus() {
-  if (!cache) cache = await Promise.all(FILES.map(async ([t, s, u]) => `=== ${t} [${s}] ===\n` + await (await fetch(u)).text()));
+  if (!cache || Date.now() - cacheAt > CACHE_TTL_MS) {
+    cache = await Promise.all(FILES.map(async ([t, s, u]) => `=== ${t} [${s}] ===\n` + await (await fetch(u)).text()));
+    cacheAt = Date.now();
+  }
   return cache.join('\n\n');
 }
 
